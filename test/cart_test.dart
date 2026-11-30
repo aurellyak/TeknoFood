@@ -47,6 +47,7 @@ void main() {
   });
 
   test('rupiah formatting from integer cents-free currency', () {
-    expect(formatRupiah(200000), 'Rp200.000');
+    expect(formatRupiah(200000), 'Rp 200.000');
+    expect(formatNumber(104500), '104.500');
   });
 }

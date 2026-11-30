@@ -1,10 +1,11 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'core/theme.dart';
 import 'data/customer_repository.dart';
 import 'screens/auth_screen.dart';
 import 'screens/customer_shell.dart';
+import 'screens/kantin_shell.dart';
 import 'widgets/common.dart';
 
 const _url = String.fromEnvironment('SUPABASE_URL');
@@ -13,24 +14,50 @@ const _key = String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   if (_url.isEmpty || _key.isEmpty) {
-    runApp(MaterialApp(theme: buildAppTheme(), home: const Scaffold(
-      body: Center(child: Padding(padding: EdgeInsets.all(24),
-        child: Text('Koneksi belum dikonfigurasi. Lihat README.md: jalankan dengan SUPABASE_URL dan SUPABASE_PUBLISHABLE_KEY.'))),
-    )));
+    runApp(
+      MaterialApp(
+        theme: buildAppTheme(),
+        home: const Scaffold(
+          body: Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Koneksi belum dikonfigurasi. Lihat README.md: jalankan dengan --dart-define-from-file=env.json.',
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
     return;
   }
   await Supabase.initialize(url: _url, publishableKey: _key);
   runApp(const TeknoFoodApp());
 }
 
+final _customerTheme = buildAppTheme();
+final _kantinTheme = buildKantinTheme();
+final themeNotifier = ValueNotifier<ThemeData>(_customerTheme);
+
+void _applyTheme(String role) {
+  final next = role == 'kantin' ? _kantinTheme : _customerTheme;
+  if (identical(themeNotifier.value, next)) return;
+  WidgetsBinding.instance.addPostFrameCallback(
+    (_) => themeNotifier.value = next,
+  );
+}
+
 class TeknoFoodApp extends StatelessWidget {
   const TeknoFoodApp({super.key});
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    debugShowCheckedModeBanner: false,
-    title: 'TeknoFood',
-    theme: buildAppTheme(),
-    home: const SessionGate(),
+  Widget build(BuildContext context) => ValueListenableBuilder<ThemeData>(
+    valueListenable: themeNotifier,
+    builder: (context, theme, _) => MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'TeknoFood',
+      theme: theme,
+      home: const SessionGate(),
+    ),
   );
 }
 
@@ -73,39 +100,82 @@ class _SessionGateState extends State<SessionGate> {
   }
 
   @override
-  void dispose() { _authSub.cancel(); super.dispose(); }
+  void dispose() {
+    _authSub.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (_profile == null) return const AuthScreen();
+    if (_profile == null) {
+      _applyTheme('customer');
+      return const AuthScreen();
+    }
     return FutureBuilder<Map<String, dynamic>>(
       future: _profile,
       builder: (context, snapshot) {
         if (snapshot.hasError) {
-          return Scaffold(appBar: AppBar(title: const Text('Akun')),
-            body: ScreenError(message: '${snapshot.error}', retry: () {
-              setState(() { _profileForUid = null; _resolveProfile(); });
-            }));
+          return Scaffold(
+            appBar: AppBar(title: const Text('Akun')),
+            body: ScreenError(
+              message: '${snapshot.error}',
+              retry: () {
+                setState(() {
+                  _profileForUid = null;
+                  _resolveProfile();
+                });
+              },
+            ),
+          );
         }
-        if (!snapshot.hasData) return const Scaffold(
-          body: Center(child: CircularProgressIndicator()));
+        if (!snapshot.hasData) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
         final role = snapshot.data!['role']?.toString() ?? '';
-        if (role != 'customer') {
-          return Scaffold(appBar: AppBar(title: const Text('TeknoFood')),
-            body: Center(child: Padding(padding: const EdgeInsets.all(24),
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.admin_panel_settings_outlined, size: 48),
-                const SizedBox(height: 10),
-                Text('Role akun: $role', style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 10),
-                const Text('Starter ini mengimplementasikan UI customer. Desain kantin/kurir sudah jadi referensi visual, tetapi modul untuk kedua role belum diimplementasikan.',
-                  textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                OutlinedButton(onPressed: () => Supabase.instance.client.auth.signOut(),
-                  child: const Text('Keluar')),
-              ]))));
+        _applyTheme(role);
+        if (role == 'kantin') {
+          return KantinApp(
+            key: ValueKey(_profileForUid),
+            profile: snapshot.data!,
+          );
         }
-        return CustomerShell(key: ValueKey(_profileForUid), profile: snapshot.data!);
+        if (role != 'customer') {
+          return Scaffold(
+            appBar: AppBar(title: const Text('TeknoFood')),
+            body: Center(
+              child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.admin_panel_settings_outlined, size: 48),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Role akun: $role',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 10),
+                    const Text(
+                      'Halaman untuk role ini belum tersedia di aplikasi.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 16),
+                    OutlinedButton(
+                      onPressed: () => Supabase.instance.client.auth.signOut(),
+                      child: const Text('Keluar'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
+        return CustomerShell(
+          key: ValueKey(_profileForUid),
+          profile: snapshot.data!,
+        );
       },
     );
   }

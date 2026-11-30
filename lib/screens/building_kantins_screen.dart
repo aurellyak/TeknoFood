@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../core/theme.dart';
 import '../domain/models.dart';
 import '../state/cart.dart';
+import '../widgets/cart_bar.dart';
 import '../widgets/common.dart';
+import 'customer_shell.dart';
 import 'menu_screen.dart';
 
 class BuildingKantinsScreen extends StatefulWidget {
@@ -12,82 +14,163 @@ class BuildingKantinsScreen extends StatefulWidget {
   final String? initialCategory;
   final Cart cart;
   final VoidCallback onCheckout;
-  const BuildingKantinsScreen({super.key, required this.building,
-    required this.kantins, required this.categories,
-    required this.initialCategory, required this.cart,
-    required this.onCheckout});
+  const BuildingKantinsScreen({
+    super.key,
+    required this.building,
+    required this.kantins,
+    required this.categories,
+    required this.initialCategory,
+    required this.cart,
+    required this.onCheckout,
+  });
   @override
   State<BuildingKantinsScreen> createState() => _BuildingKantinsScreenState();
 }
 
 class _BuildingKantinsScreenState extends State<BuildingKantinsScreen> {
+  final search = TextEditingController();
   String? category;
+
   @override
-  void initState() { super.initState(); category = widget.initialCategory; }
+  void initState() {
+    super.initState();
+    category = widget.initialCategory;
+  }
+
+  @override
+  void dispose() {
+    search.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final shown = widget.kantins.where((k) =>
-      category == null || (widget.categories[k.id]?.contains(category) ?? false)).toList();
+    final query = search.text.trim().toLowerCase();
+    final shown = widget.kantins
+        .where(
+          (k) =>
+              (category == null ||
+                  (widget.categories[k.id]?.contains(category) ?? false)) &&
+              (query.isEmpty || k.name.toLowerCase().contains(query)),
+        )
+        .toList();
     return Scaffold(
-      appBar: AppBar(title: Text(widget.building.name)),
-      body: ListView(padding: const EdgeInsets.fromLTRB(18, 14, 18, 32), children: [
-        const Text('Kantin di gedung ini', style: TextStyle(fontSize: 22,
-          fontWeight: FontWeight.w800)),
-        const SizedBox(height: 5),
-        const Text('Pilih kios untuk melihat menu dan memesan makanan.',
-          style: TextStyle(color: Brand.muted)),
-        const SizedBox(height: 15),
-        SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [
-          _chip(null, 'Semua'), _chip('makanan', 'Makanan'),
-          _chip('minuman', 'Minuman'), _chip('snack', 'Snack'),
-        ])),
-        const SizedBox(height: 16),
-        if (shown.isEmpty) const WhitePanel(child: Text('Belum ada kantin pada kategori ini.')),
-        for (final k in shown) ...[
-          Card(child: InkWell(borderRadius: BorderRadius.circular(18),
-            onTap: k.isOpen ? () => Navigator.of(context).push(MaterialPageRoute(
-              builder: (_) => MenuScreen(kantin: k, cart: widget.cart,
-                initialCategory: category, onCheckout: widget.onCheckout))) : null,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ProductImage(url: k.photoUrl, fallback: Icons.storefront_outlined,
-                width: double.infinity, height: 125),
-              Padding(padding: const EdgeInsets.all(15), child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Row(children: [
-                    Expanded(child: Text(k.name,
-                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
-                    Text(k.isOpen ? 'Buka' : 'Tutup', style: TextStyle(
-                      color: k.isOpen ? Brand.blue : Brand.red,
-                      fontWeight: FontWeight.w700)),
-                  ]),
-                  const SizedBox(height: 5),
-                  Text(k.description.isNotEmpty ? k.description : 'Belum ada deskripsi kantin.',
-                    style: const TextStyle(color: Brand.muted)),
-                  const SizedBox(height: 10),
-                  Text(k.isOpen ? 'Lihat menu' : 'Kantin sedang tutup',
-                    style: const TextStyle(color: Brand.navy, fontWeight: FontWeight.w700)),
-                ],
-              )),
-            ]),
-          )),
-          const SizedBox(height: 12),
+      appBar: AppBar(
+        titleSpacing: 0,
+        title: Padding(
+          padding: const EdgeInsets.only(right: 16),
+          child: TopSearchBar(
+            controller: search,
+            onChanged: (_) => setState(() {}),
+            hint: 'Cari kantin',
+            onAvatarTap: () => openAccountTab(context),
+          ),
+        ),
+      ),
+      body: ListView(
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
+        children: [
+          Text(
+            'Kantin ${widget.building.name}',
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800),
+          ),
+          const SizedBox(height: 14),
+          CategoryCards(
+            value: category,
+            onChanged: (v) => setState(() => category = v),
+          ),
+          const SizedBox(height: 16),
+          if (shown.isEmpty)
+            const EmptyNote(
+              'Belum ada kantin yang sesuai.',
+              icon: Icons.storefront_outlined,
+            ),
+          for (final k in shown) ...[
+            _kantinCard(k),
+            const SizedBox(height: 14),
+          ],
         ],
-      ]),
-      bottomNavigationBar: AnimatedBuilder(animation: widget.cart,
-        builder: (context, _) => widget.cart.isEmpty ? const SizedBox.shrink() :
-          SafeArea(child: Padding(padding: const EdgeInsets.all(12),
-            child: FilledButton(onPressed: widget.onCheckout,
-              child: Text('Checkout · ${widget.cart.totalPortions} porsi · ${formatRupiah(widget.cart.foodTotal)}'))))),
+      ),
+      bottomNavigationBar: CartBar(cart: widget.cart, onTap: widget.onCheckout),
     );
   }
 
-  Widget _chip(String? value, String name) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: ChoiceChip(label: Text(name), selected: category == value,
-      showCheckmark: false,
-      selectedColor: Brand.blue,
-      labelStyle: TextStyle(color: category == value ? Colors.white : Brand.ink),
-      onSelected: (_) => setState(() => category = value)),
+  Widget _kantinCard(Kantin k) => Card(
+    clipBehavior: Clip.antiAlias,
+    child: InkWell(
+      onTap: k.isOpen
+          ? () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => MenuScreen(
+                  kantin: k,
+                  cart: widget.cart,
+                  initialCategory: category,
+                  onCheckout: widget.onCheckout,
+                ),
+              ),
+            )
+          : null,
+      child: Opacity(
+        opacity: k.isOpen ? 1 : .6,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            ProductImage(
+              url: k.photoUrl,
+              fallback: Icons.storefront_outlined,
+              width: double.infinity,
+              height: 120,
+              radius: 0,
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    k.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    k.description.isNotEmpty
+                        ? k.description
+                        : 'Belum ada deskripsi kantin.',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Brand.muted, fontSize: 13),
+                  ),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          k.priceRange ?? 'Belum ada menu',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      if (!k.isOpen)
+                        const Text(
+                          'Tutup',
+                          style: TextStyle(
+                            color: Brand.red,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }
