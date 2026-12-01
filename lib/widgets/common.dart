@@ -27,12 +27,14 @@ class PriceLine extends StatelessWidget {
   final int amount;
   final bool emphasis;
   final bool plain;
+  final String? valueText;
   const PriceLine(
     this.label,
     this.amount, {
     super.key,
     this.emphasis = false,
     this.plain = true,
+    this.valueText,
   });
   @override
   Widget build(BuildContext context) => Padding(
@@ -50,7 +52,7 @@ class PriceLine extends StatelessWidget {
           ),
         ),
         Text(
-          plain ? formatNumber(amount) : formatRupiah(amount),
+          valueText ?? (plain ? formatNumber(amount) : formatRupiah(amount)),
           style: TextStyle(
             fontWeight: emphasis ? FontWeight.w800 : FontWeight.w600,
             fontSize: emphasis ? 16 : 15,

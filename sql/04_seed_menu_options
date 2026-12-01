@@ -1,0 +1,37 @@
+insert into public.menu_option_groups (menu_item_id, name, min_select, max_select, sort_order)
+select m.id, 'Opsi level pedas', 1, 1, 1
+from public.menu_items m
+where not exists (
+  select 1 from public.menu_option_groups g
+  where g.menu_item_id = m.id and g.name = 'Opsi level pedas'
+);
+
+insert into public.menu_option_groups (menu_item_id, name, min_select, max_select, sort_order)
+select m.id, 'Opsi topping', 0, 3, 2
+from public.menu_items m
+where not exists (
+  select 1 from public.menu_option_groups g
+  where g.menu_item_id = m.id and g.name = 'Opsi topping'
+);
+
+insert into public.menu_options (group_id, name, extra_price, is_available, sort_order)
+select g.id, o.name, o.price, true, o.ord
+from public.menu_option_groups g
+cross join (values
+  ('Level 0', 0, 1),
+  ('Level 1', 500, 2),
+  ('Level 2', 1000, 3)
+) as o(name, price, ord)
+where g.name = 'Opsi level pedas'
+  and not exists (select 1 from public.menu_options x where x.group_id = g.id);
+
+insert into public.menu_options (group_id, name, extra_price, is_available, sort_order)
+select g.id, o.name, o.price, true, o.ord
+from public.menu_option_groups g
+cross join (values
+  ('Telur ceplok', 5000, 1),
+  ('Ayam suwir', 3000, 2),
+  ('Sosis', 1000, 3)
+) as o(name, price, ord)
+where g.name = 'Opsi topping'
+  and not exists (select 1 from public.menu_options x where x.group_id = g.id);

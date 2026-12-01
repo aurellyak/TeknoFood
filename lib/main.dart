@@ -56,6 +56,15 @@ class TeknoFoodApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'TeknoFood',
       theme: theme,
+      builder: (context, child) => ColoredBox(
+        color: const Color(0xFFDDE3E8),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: ClipRect(child: child),
+          ),
+        ),
+      ),
       home: const SessionGate(),
     ),
   );

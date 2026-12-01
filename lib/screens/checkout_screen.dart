@@ -51,6 +51,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     super.initState();
     data = _load();
     widget.cart.addListener(_onCartChanged);
+    data.then((value) {
+      if (!mounted || destination != null) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && destination == null) _editDestination(value.$1);
+      });
+    }, onError: (_) {});
   }
 
   @override
@@ -226,9 +232,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   if (feeError != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 10),
-                      child: Text(
-                        feeError!,
-                        style: const TextStyle(color: Brand.red),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              feeError!,
+                              style: const TextStyle(color: Brand.red),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: _recalculate,
+                            child: const Text('Coba lagi'),
+                          ),
+                        ],
                       ),
                     ),
                   const SizedBox(height: 10),
@@ -518,24 +534,32 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               child: Column(
                 children: [
                   PriceLine('Harga Makanan', widget.cart.foodTotal),
+                  PriceLine(
+                    'Biaya Layanan',
+                    f?.serviceFee ?? 0,
+                    valueText: f == null ? '-' : null,
+                  ),
+                  PriceLine(
+                    f != null && f.courierCount > 1
+                        ? 'Ongkos Kirim (${f.courierCount} kurir)'
+                        : 'Ongkos Kirim',
+                    f?.deliveryFee ?? 0,
+                    valueText: f == null ? '-' : null,
+                  ),
+                  if (f == null || f.floorFee > 0)
+                    PriceLine(
+                      'Biaya Lantai',
+                      f?.floorFee ?? 0,
+                      valueText: f == null ? '-' : null,
+                    ),
                   if (f == null)
                     const Padding(
-                      padding: EdgeInsets.symmetric(vertical: 6),
+                      padding: EdgeInsets.only(top: 4),
                       child: Text(
-                        'Pilih tujuan pengantaran untuk menghitung ongkir.',
-                        style: TextStyle(color: Brand.muted, fontSize: 13),
+                        'Pilih tujuan pengantaran untuk menghitung biaya layanan dan ongkir.',
+                        style: TextStyle(color: Brand.muted, fontSize: 12),
                       ),
-                    )
-                  else ...[
-                    PriceLine('Biaya Layanan', f.serviceFee),
-                    PriceLine(
-                      f.courierCount > 1
-                          ? 'Ongkos Kirim (${f.courierCount} kurir)'
-                          : 'Ongkos Kirim',
-                      f.deliveryFee,
                     ),
-                    if (f.floorFee > 0) PriceLine('Biaya Lantai', f.floorFee),
-                  ],
                   const Divider(height: 18, color: Brand.ink),
                   PriceLine('Total Pembayaran', total, emphasis: true),
                 ],
