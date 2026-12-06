@@ -350,6 +350,20 @@ String friendlyError(Object error) {
     'ORDER_NOT_FOUND': 'Pesanan tidak ditemukan.',
     'INVALID_AMOUNT': 'Nominal top up harus antara Rp 1.000 dan Rp 5.000.000.',
     'FORBIDDEN': 'Kamu tidak punya akses untuk aksi ini.',
+    'NOT_COURIER': 'Akun ini bukan akun kurir.',
+    'SOP_REQUIRED': 'Setujui SOP kurir dulu sebelum mulai.',
+    'NOT_AVAILABLE': 'Aktifkan status Tersedia dulu untuk menerima order.',
+    'ORDER_TAKEN': 'Order ini sudah diambil kurir lain.',
+    'ORDER_NOT_OPEN': 'Order ini sudah tidak tersedia.',
+    'MULTI_COURIER_UNSUPPORTED': 'Order ini butuh lebih dari satu kurir.',
+    'DIFFERENT_BUILDING': 'Order aktifmu di gedung lain. Selesaikan dulu.',
+    'CAPACITY_EXCEEDED': 'Kapasitas bawaanmu (maks. 6 porsi) tidak cukup.',
+    'NOT_YOUR_ORDER': 'Order ini bukan tugasmu.',
+    'FOOD_NOT_READY': 'Makanan belum siap di semua kios.',
+    'ALREADY_PICKED_UP': 'Order sudah diambil, tidak bisa dilepas.',
+    'NOT_ARRIVED': 'Tekan "Sudah sampai" dulu.',
+    'WAIT_NOT_OVER': 'Tunggu pelanggan sampai timer 5 menit habis.',
+    'NOTE_REQUIRED': 'Isi catatan lokasi titip dulu.',
   };
   for (final entry in known.entries) {
     if (text.contains(entry.key)) return entry.value;

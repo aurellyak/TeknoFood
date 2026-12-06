@@ -155,7 +155,7 @@ class _CourierHomeState extends State<CourierHome> {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    Row(
+                    IntrinsicHeight(child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         _stat(
@@ -170,7 +170,7 @@ class _CourierHomeState extends State<CourierHome> {
                           formatRupiah(d.todayEarning),
                         ),
                       ],
-                    ),
+                    )),
                     const SizedBox(height: 14),
                     if (d.active.isNotEmpty)
                       _activeCard(context, d)

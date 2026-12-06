@@ -104,14 +104,14 @@ class CourierAccountTab extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  Row(
+                  IntrinsicHeight(child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _stat('Hari ini', formatRupiah(d.todayEarning), '${d.todayCount} antaran'),
                       const SizedBox(width: 12),
                       _stat('7 hari terakhir', formatRupiah(d.weekEarning), '${d.weekCount} antaran'),
                     ],
-                  ),
+                  )),
                   const SizedBox(height: 14),
                   WhitePanel(
                     padding: const EdgeInsets.all(18),
