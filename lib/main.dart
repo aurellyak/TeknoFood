@@ -5,6 +5,7 @@ import 'core/theme.dart';
 import 'data/customer_repository.dart';
 import 'screens/auth_screen.dart';
 import 'screens/customer_shell.dart';
+import 'screens/courier_shell.dart';
 import 'screens/kantin_shell.dart';
 import 'widgets/common.dart';
 
@@ -40,7 +41,9 @@ final _kantinTheme = buildKantinTheme();
 final themeNotifier = ValueNotifier<ThemeData>(_customerTheme);
 
 void _applyTheme(String role) {
-  final next = role == 'kantin' ? _kantinTheme : _customerTheme;
+  final next = (role == 'kantin' || role == 'kurir')
+      ? _kantinTheme
+      : _customerTheme;
   if (identical(themeNotifier.value, next)) return;
   WidgetsBinding.instance.addPostFrameCallback(
     (_) => themeNotifier.value = next,
@@ -146,6 +149,12 @@ class _SessionGateState extends State<SessionGate> {
         _applyTheme(role);
         if (role == 'kantin') {
           return KantinApp(
+            key: ValueKey(_profileForUid),
+            profile: snapshot.data!,
+          );
+        }
+        if (role == 'kurir') {
+          return CourierApp(
             key: ValueKey(_profileForUid),
             profile: snapshot.data!,
           );
