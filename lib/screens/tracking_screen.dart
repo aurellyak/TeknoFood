@@ -140,6 +140,35 @@ class _TrackingScreenState extends State<TrackingScreen> {
     ),
   );
 
+  List<Widget> _paymentLines(
+    Map<String, dynamic> order,
+    List<Map<String, dynamic>> parts,
+    List<OrderLineInfo> lines,
+  ) {
+    final dropped = {
+      for (final p in parts)
+        if (const {'rejected', 'cancelled'}.contains(asText(p['status'])))
+          asText(p['id']),
+    };
+    final food = lines
+        .where((l) => !dropped.contains(l.orderKantinId))
+        .fold(0, (sum, l) => sum + l.lineTotal);
+    final total = asInt(order['total']);
+    final delivery = asInt(order['delivery_fee']);
+    final floorFee = asInt(order['floor_fee']);
+    final platform = asInt(order['platform_fee']);
+    final service = total - food - delivery - floorFee - platform;
+    return [
+      PriceLine('Harga Makanan', food),
+      if (service > 0) PriceLine('Biaya Layanan', service),
+      PriceLine('Ongkos Kirim', delivery),
+      if (floorFee > 0) PriceLine('Biaya Lantai', floorFee),
+      if (platform > 0) PriceLine('Biaya Operasional', platform),
+      const Divider(height: 18, color: Brand.ink),
+      PriceLine('Total Pembayaran', total, emphasis: true),
+    ];
+  }
+
   Widget _body(
     Map<String, dynamic> order,
     List<Map<String, dynamic>> parts,
@@ -260,23 +289,12 @@ class _TrackingScreenState extends State<TrackingScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  const Expanded(
-                    child: Text(
-                      'Total pembayaran',
-                      style: TextStyle(fontWeight: FontWeight.w700),
-                    ),
-                  ),
-                  Text(
-                    formatRupiah(asInt(order['total'])),
-                    style: const TextStyle(
-                      fontWeight: FontWeight.w800,
-                      fontSize: 17,
-                    ),
-                  ),
-                ],
+              const Text(
+                'Rincian pembayaran',
+                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
               ),
+              const SizedBox(height: 6),
+              ..._paymentLines(order, parts, lines),
               const SizedBox(height: 6),
               Text(
                 completed

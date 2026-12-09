@@ -151,12 +151,14 @@ class FeeQuote {
   final int serviceFee;
   final int deliveryFee;
   final int floorFee;
+  final int platformFee;
   FeeQuote.fromJson(Map<String, dynamic> j)
     : courierCount = asInt(j['courier_count']),
       serviceFee = asInt(j['service_fee']),
       deliveryFee = asInt(j['delivery_fee']),
-      floorFee = asInt(j['floor_fee']);
-  int get totalFees => serviceFee + deliveryFee + floorFee;
+      floorFee = asInt(j['floor_fee']),
+      platformFee = asInt(j['platform_fee']);
+  int get totalFees => serviceFee + deliveryFee + floorFee + platformFee;
 }
 
 class WalletInfo {

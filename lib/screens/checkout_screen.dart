@@ -552,6 +552,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       f?.floorFee ?? 0,
                       valueText: f == null ? '-' : null,
                     ),
+                  if (f == null || f.platformFee > 0)
+                    PriceLine(
+                      'Biaya Operasional',
+                      f?.platformFee ?? 0,
+                      valueText: f == null ? '-' : null,
+                    ),
                   if (f == null)
                     const Padding(
                       padding: EdgeInsets.only(top: 4),
