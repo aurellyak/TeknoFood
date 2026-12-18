@@ -8,7 +8,7 @@ import '../widgets/common.dart';
 const kantinLabels = <String, String>{
   'pending': 'Menunggu',
   'accepted': 'Diterima',
-  'preparing': 'Dimasak',
+  'preparing': 'Disiapkan',
   'ready': 'Siap diambil',
   'picked_up': 'Diambil kurir',
   'rejected': 'Ditolak',
@@ -47,14 +47,20 @@ class _TrackingScreenState extends State<TrackingScreen> {
     );
   }
 
-  Future<FeeQuote> _quoteFor(int portions, String buildingId, int floor) {
-    final key = '$portions|$buildingId|$floor';
+  Future<FeeQuote> _quoteFor(
+    int portions,
+    String buildingId,
+    int floor,
+    int food,
+  ) {
+    final key = '$portions|$buildingId|$floor|$food';
     if (_quoteKey != key || _quote == null) {
       _quoteKey = key;
       _quote = repo.getQuote(
         portions: portions,
         buildingId: buildingId,
         floor: floor,
+        food: food,
       );
     }
     return _quote!;
@@ -492,6 +498,7 @@ class _TrackingScreenState extends State<TrackingScreen> {
                         portions == 0 ? 1 : portions,
                         asText(order['building_id']),
                         asInt(order['floor']),
+                        food,
                       ),
                       builder: (context, quote) => Text(
                         quote.hasData

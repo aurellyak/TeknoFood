@@ -452,9 +452,9 @@ class _OrderActionBarState extends State<OrderActionBar> {
               ? null
               : () => _run(
                   () => store.changeStatus(o, 'preparing'),
-                  'Mulai dimasak.',
+                  'Mulai disiapkan.',
                 ),
-          child: Text(busy ? 'Memproses...' : 'Mulai Dimasak'),
+          child: Text(busy ? 'Memproses...' : 'Mulai Disiapkan'),
         ),
       ),
       'preparing' => SizedBox(
@@ -495,7 +495,7 @@ class KantinOrderDetailScreen extends StatelessWidget {
   String _siblingLabel(String status) => switch (status) {
     'pending' => 'Belum menjawab',
     'accepted' => 'Sudah menerima',
-    'preparing' => 'Sedang dimasak',
+    'preparing' => 'Sedang disiapkan',
     'ready' => 'Siap diambil',
     'picked_up' => 'Sudah diambil',
     'rejected' => 'Menolak',

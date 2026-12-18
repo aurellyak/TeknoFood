@@ -35,7 +35,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     }
     if (t.contains('selesai')) return (Icons.check_circle_outline, Brand.navy);
     if (t.contains('diantar')) return (Icons.delivery_dining, Brand.purple);
-    if (t.contains('dimasak')) {
+    if (t.contains('disiapkan') || t.contains('dimasak')) {
       return (Icons.soup_kitchen_outlined, Brand.orange);
     }
     return (Icons.notifications_none_rounded, Brand.blue);

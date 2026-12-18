@@ -64,9 +64,7 @@ class CourierStore extends ChangeNotifier {
   Future<void> arrive(String id) => _then(repo.arrive(id));
 
   Future<void> confirmPickup(Iterable<String> orderIds) async {
-    for (final id in orderIds) {
-      await repo.confirmPickup(id);
-    }
+    await repo.confirmPickup(orderIds.toList());
     await reload();
   }
 

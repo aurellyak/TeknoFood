@@ -87,6 +87,7 @@ class CustomerRepository {
     required int portions,
     required String buildingId,
     required int floor,
+    required int food,
   }) async {
     final result = await db.rpc(
       'calc_fees',
@@ -94,6 +95,7 @@ class CustomerRepository {
         'p_portions': portions,
         'p_building': buildingId,
         'p_floor': floor,
+        'p_food': food,
       },
     );
     if (result is! List || result.isEmpty) {

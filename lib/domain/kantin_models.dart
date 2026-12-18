@@ -76,7 +76,7 @@ class KantinOrder {
 
   String get activeLabel => switch (status) {
     'accepted' => 'Diterima',
-    'preparing' => 'Dimasak',
+    'preparing' => 'Disiapkan',
     'ready' => 'Siap diambil',
     'picked_up' => 'Diambil kurir',
     _ => status,

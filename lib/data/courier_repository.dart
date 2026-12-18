@@ -20,8 +20,8 @@ class CourierRepository {
   Future<void> releaseOrder(String orderId) =>
       db.rpc('courier_release_order', params: {'p_order': orderId});
 
-  Future<void> confirmPickup(String orderId) =>
-      db.rpc('courier_confirm_pickup', params: {'p_order': orderId});
+  Future<void> confirmPickup(List<String> orderIds) =>
+      db.rpc('courier_confirm_pickup', params: {'p_orders': orderIds});
 
   Future<void> arrive(String orderId) =>
       db.rpc('courier_arrive', params: {'p_order': orderId});

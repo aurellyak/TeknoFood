@@ -85,6 +85,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         portions: widget.cart.totalPortions,
         buildingId: d.building.id,
         floor: d.floor,
+        food: widget.cart.foodTotal,
       );
       if (mounted && token == _quoteToken) {
         setState(() {
@@ -557,6 +558,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       'Biaya Operasional',
                       f?.platformFee ?? 0,
                       valueText: f == null ? '-' : null,
+                    ),
+                  if (f != null)
+                    const Padding(
+                      padding: EdgeInsets.only(top: 4),
+                      child: Text(
+                        'Ongkir dan biaya lantai dibagi rata jika kurir mengantar pesanan lain ke gedung yang sama. Selisihnya dikembalikan ke saldomu.',
+                        style: TextStyle(color: Brand.muted, fontSize: 12),
+                      ),
                     ),
                   if (f == null)
                     const Padding(

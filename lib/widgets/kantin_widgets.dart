@@ -171,8 +171,8 @@ class KantinHelpScreen extends StatelessWidget {
       'Tekan Terima kalau sanggup menyiapkan. Kalau menolak, pilih alasannya supaya pembeli tahu.',
     ),
     (
-      'Masak lalu tandai siap',
-      'Tekan Mulai Dimasak, lalu Pesanan Siap Diambil saat makanan selesai. Kurir akan mengambilnya.',
+      'Siapkan lalu tandai siap',
+      'Tekan Mulai Disiapkan, lalu Pesanan Siap Diambil saat makanan selesai. Kurir akan mengambilnya.',
     ),
     (
       'Atur menu dan stok',

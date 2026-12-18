@@ -1,0 +1,12 @@
+{
+  "name": "teknofood-tools",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "orders": "node concurrent_orders.mjs",
+    "wallet": "node wallet_transactions.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.0"
+  }
+}
